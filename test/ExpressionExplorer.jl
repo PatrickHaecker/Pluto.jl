@@ -140,8 +140,8 @@ end
     # Macros tests are not just in ExpressionExplorer now
 
     @test t(:(@time a = 2), [], [], [], [], [Symbol("@time")])
-    @test t(:(@f(x; y=z)), [], [], [], [], [Symbol("@f")])
-    @test t(:(@f(x, y = z)), [], [], [], [], [Symbol("@f")]) # https://github.com/fonsp/Pluto.jl/issues/252
+    @test t(:(@f(x; y=z)), [:x, :z], [], [], [], [Symbol("@f")])
+    @test t(:(@f(x, y = z)), [:x, :z], [], [], [], [Symbol("@f")]) # https://github.com/fonsp/Pluto.jl/issues/252
     @test t(:(Base.@time a = 2), [], [], [], [], [[:Base, Symbol("@time")]])
     # @test_nowarn t(:(@enum a b = d c), [:d], [:a, :b, :c], [Symbol("@enum")], [])
     # @enum is tested in test/React.jl instead
@@ -159,16 +159,16 @@ end
     # @test t(:(md"hey $(@bind a b) $(a)"), [:a], [], [[:getindex]], [], [Symbol("@md_str"), Symbol("@bind")])
     # @test t(:(md"hey $(a) $(@bind a b)"), [:a], [], [[:getindex]], [], [Symbol("@md_str"), Symbol("@bind")])
 
-    @test t(:(@asdf a = x1 b = x2 c = x3), [], [], [], [], [Symbol("@asdf")]) # https://github.com/fonsp/Pluto.jl/issues/670
+    @test t(:(@asdf a = x1 b = x2 c = x3), [:x1, :x2, :x3], [], [], [], [Symbol("@asdf")]) # https://github.com/fonsp/Pluto.jl/issues/670
     
-    @test t(:(@aa @bb xxx), [], [], [], [], [Symbol("@aa"), Symbol("@bb")])
-    @test t(:(@aa @bb(xxx) @cc(yyy)), [], [], [], [], [Symbol("@aa"), Symbol("@bb"), Symbol("@cc")])
+    @test t(:(@aa @bb xxx), [:xxx], [], [], [], [Symbol("@aa"), Symbol("@bb")])
+    @test t(:(@aa @bb(xxx) @cc(yyy)), [:xxx, :yyy], [], [], [], [Symbol("@aa"), Symbol("@bb"), Symbol("@cc")])
     
     @test t(:(Pkg.activate()), [:Pkg], [], [[:Pkg,:activate]], [], [])
     @test t(:(@aa(Pkg.activate())), [:Pkg], [], [[:Pkg,:activate]], [], [Symbol("@aa")])
     @test t(:(@aa @bb(Pkg.activate())), [:Pkg], [], [[:Pkg,:activate]], [], [Symbol("@aa"), Symbol("@bb")])
     @test t(:(@aa @assert @bb(Pkg.activate())), [:Pkg], [], [[:Pkg,:activate], [:throw], [:AssertionError]], [], [Symbol("@aa"), Symbol("@assert"), Symbol("@bb")])
-    @test t(:(@aa @bb(Xxx.xxxxxxxx())), [], [], [], [], [Symbol("@aa"), Symbol("@bb")])
+    @test t(:(@aa @bb(Xxx.xxxxxxxx())), [:Xxx], [], [], [], [Symbol("@aa"), Symbol("@bb")])
     
     @test t(:(include()), [], [], [[:include]], [], [])
     @test t(:(:(include())), [], [], [], [], [])
@@ -196,9 +196,9 @@ end
     ).usings == [e]
     
 
-    @test t(:(@einsum a[i,j] := x[i]*y[j]), [], [], [], [], [Symbol("@einsum")])
-    @test t(:(@tullio a := f(x)[i+2j, k[j]] init=z), [], [], [], [], [Symbol("@tullio")])
-    @test t(:(Pack.@asdf a[1,k[j]] := log(x[i]/y[j])), [], [], [], [], [[:Pack, Symbol("@asdf")]])
+    @test t(:(@einsum a[i,j] := x[i]*y[j]), [:a, :i, :j, :x, :y], [], [], [], [Symbol("@einsum")])
+    @test t(:(@tullio a := f(x)[i+2j, k[j]] init=z), [:a, :i, :j, :k, :x, :z], [], [], [], [Symbol("@tullio")])
+    @test t(:(Pack.@asdf a[1,k[j]] := log(x[i]/y[j])), [:a, :i, :j, :k, :x, :y], [], [], [], [[:Pack, Symbol("@asdf")]])
 
 
     @test t(:(html"a $(b = c)"), [], [], [], [], [Symbol("@html_str")])
